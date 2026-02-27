@@ -1,0 +1,168 @@
+# ============================================================================
+# CONTROLNET FINE-TUNING CONFIGURATION
+# ============================================================================
+# Edit this file to configure your training run.
+# See hyperparameter_guide.md for detailed explanations.
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# MODEL PATHS
+# ----------------------------------------------------------------------------
+model:
+  # Path to your pretrained WAFFLE ControlNet weights
+  # This folder should contain: diffusion_pytorch_model.safetensors, config.json
+  pretrained_controlnet_path: "./pretrained_controlnet"
+  
+  # Base Stable Diffusion model (don't change unless you know what you're doing)
+  stable_diffusion_model: "runwayml/stable-diffusion-v1-5"
+
+# ----------------------------------------------------------------------------
+# DATA PATHS
+# ----------------------------------------------------------------------------
+data:
+  # Path to training data directory
+  # Expected structure:
+  #   data_dir/
+  #   ├── conditions/  (input floorplan images)
+  #   └── targets/     (output wall mask images)
+  data_dir: "./data"
+  
+  # Validation split (fraction of data used for validation)
+  val_split: 0.1
+  
+  # Image resolution (must be 512 for SD 1.5)
+  resolution: 512
+  
+  # Supported image formats
+  image_formats: [".png", ".jpg", ".jpeg"]
+
+# ----------------------------------------------------------------------------
+# TRAINING HYPERPARAMETERS
+# ----------------------------------------------------------------------------
+training:
+  # Number of training epochs
+  # Rule of thumb:
+  #   - Small dataset (50-100): 50-100 epochs
+  #   - Medium dataset (100-500): 30-50 epochs
+  #   - Large dataset (500+): 10-30 epochs
+  num_epochs: 50
+  
+  # Batch size (depends on GPU memory)
+  #   - 16GB GPU (V100/T4): batch_size 1-2
+  #   - 24GB GPU (A10): batch_size 2-4
+  #   - 40GB GPU (A100): batch_size 4-8
+  batch_size: 1
+  
+  # Learning rate
+  # Recommended: 1e-5 for fine-tuning (don't go higher!)
+  # For very large datasets: try 5e-6
+  learning_rate: 1.0e-5
+  
+  # Weight decay (regularization)
+  weight_decay: 1.0e-4
+  
+  # Gradient accumulation steps (effective_batch = batch_size * accumulation_steps)
+  # Use this to simulate larger batch sizes on limited GPU memory
+  gradient_accumulation_steps: 4
+  
+  # Maximum gradient norm for clipping (prevents exploding gradients)
+  max_grad_norm: 1.0
+  
+  # Mixed precision training (fp16)
+  # Set to true for faster training and lower memory usage
+  mixed_precision: true
+  
+  # Number of dataloader workers
+  num_workers: 4
+  
+  # Random seed for reproducibility
+  seed: 42
+
+# ----------------------------------------------------------------------------
+# LEARNING RATE SCHEDULER
+# ----------------------------------------------------------------------------
+scheduler:
+  # Type: "constant", "linear", "cosine", "cosine_with_restarts"
+  type: "cosine"
+  
+  # Warmup steps (gradual increase at start)
+  # Recommended: 5-10% of total steps
+  warmup_steps: 500
+  
+  # For cosine_with_restarts only
+  num_cycles: 1
+
+# ----------------------------------------------------------------------------
+# CHECKPOINTING
+# ----------------------------------------------------------------------------
+checkpointing:
+  # Save checkpoint every N epochs
+  save_every_n_epochs: 10
+  
+  # Keep only the last N checkpoints (saves disk space)
+  keep_last_n_checkpoints: 3
+  
+  # Save best model based on validation loss
+  save_best: true
+  
+  # Output directory for checkpoints
+  output_dir: "./outputs"
+
+# ----------------------------------------------------------------------------
+# LOGGING
+# ----------------------------------------------------------------------------
+logging:
+  # Log directory
+  log_dir: "./logs"
+  
+  # Log every N steps
+  log_every_n_steps: 10
+  
+  # Use TensorBoard
+  use_tensorboard: true
+  
+  # Use Weights & Biases (optional)
+  use_wandb: false
+  wandb_project: "controlnet-finetuning"
+  wandb_entity: null  # Your wandb username/team
+
+# ----------------------------------------------------------------------------
+# VALIDATION
+# ----------------------------------------------------------------------------
+validation:
+  # Run validation every N epochs
+  validate_every_n_epochs: 5
+  
+  # Number of validation samples to visualize
+  num_visualization_samples: 4
+  
+  # Number of inference steps for validation
+  num_inference_steps: 20
+
+# ----------------------------------------------------------------------------
+# EARLY STOPPING
+# ----------------------------------------------------------------------------
+early_stopping:
+  # Enable early stopping
+  enabled: true
+  
+  # Patience: stop if no improvement for N epochs
+  patience: 10
+  
+  # Minimum delta: minimum change to qualify as improvement
+  min_delta: 0.0001
+
+# ----------------------------------------------------------------------------
+# PROMPT (Fixed for wall segmentation)
+# ----------------------------------------------------------------------------
+prompt: "A floor plan"
+
+# ----------------------------------------------------------------------------
+# GPU/HARDWARE
+# ----------------------------------------------------------------------------
+hardware:
+  # Device: "cuda" or "cpu"
+  device: "cuda"
+  
+  # Specific GPU index (for multi-GPU machines)
+  gpu_index: 0
